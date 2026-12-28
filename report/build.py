@@ -22,6 +22,8 @@ RETURN CALCULATE (
     report_waiting_rows[arrived_on] <= lastDay,
     ISBLANK ( report_waiting_rows[closed_on] ) || report_waiting_rows[closed_on] > lastDay{extra}
 )"""
+BROKEN = """VAR failed = CALCULATE ( SUM ( report_results[rows_failed] ), report_results[attempt] = 1, report_rules[severity] = "error" )
+RETURN IF ( failed > 0, failed )"""
 MEASURES = {
     "Rows delivered": (f"CALCULATE ( SUM ( deliveries[rows_read] ) - SUM ( deliveries[duplicates] ), {FIRST} )", "#,0"),
     "Rows accepted at once": (f"CALCULATE ( SUM ( deliveries[accepted] ), {FIRST} )", "#,0"),
@@ -29,7 +31,7 @@ MEASURES = {
     "Held deliveries": (f'CALCULATE ( COUNTROWS ( deliveries ), {FIRST}, deliveries[status] = "Held" )', "#,0"),
     "Waiting rows": (OPEN_AT_DAY.format(extra=""), "#,0"),
     "Waiting rows without the history": (OPEN_AT_DAY.format(extra=",\n    report_waiting_rows[arrived_on] >= DATE ( 2026, 1, 1 )"), "#,0"),
-    "Rows that broke the rule": ('CALCULATE ( SUM ( report_results[rows_failed] ), report_results[attempt] = 1, report_rules[severity] = "error" )', "#,0"),
+    "Rows that broke the rule": (BROKEN, "#,0"),
     "Rows waiting now": ('CALCULATE ( DISTINCTCOUNT ( report_waiting_rows[row_id] ), report_waiting_rows[status] = "Open" )', "#,0"),
 }
 REPORT = "https://developer.microsoft.com/json-schemas/fabric/item/report/"
@@ -89,10 +91,10 @@ def visual(name, kind, box, roles, title=None, objects=None, sort=None, only=Non
             "visual": {"visualType": kind, "query": query, "objects": {k: [{"properties": v}] for k, v in (objects or {}).items()},
                        "visualContainerObjects": {"title": head}, "drillFilterOtherVisuals": True}}
     if only:  # a filter on one column, e.g. ("deliveries.status", "Held")
-        column, value = only
+        column, *values = only
         entity, prop = column.split(".")
         source = {"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": prop}}
-        where = {"Condition": {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": f"'{value}'"}}]]}}}
+        where = {"Condition": {"In": {"Expressions": [source], "Values": [[{"Literal": {"Value": f"'{v}'"}}] for v in values]}}}
         body["filterConfig"] = {"filters": [{"name": f"only_{prop}", "field": field(column)["field"], "type": "Categorical",
                                              "filter": {"Version": 2, "From": [{"Name": "t", "Entity": entity, "Type": 0}], "Where": [where]}}]}
     return body
@@ -124,7 +126,8 @@ PAGES = {
         card("held", (522, 76, 235, 92), "Held deliveries", "Deliveries held"),
         card("open", (773, 76, 235, 92), "Rows waiting now", "Rows waiting now"),
         visual("share", "lineChart", (20, 180, 740, 250), {"Category": ["report_days.day"], "Series": ["report_sources.source_name"], "Y": ["Accepted at once %"]},
-               "Rows accepted at once, by day of arrival", {**AXES, "legend": {"show": literal(True), "position": literal("Top"), "showTitle": literal(False)}}),
+               "Rows accepted at once, by day of arrival", {**AXES, "legend": {"show": literal(True), "position": literal("Top"), "showTitle": literal(False)}},
+               only=("report_sources.source_name", "Customers", "Orders", "Order lines")),
         visual("rules", "barChart", (776, 180, 484, 250), {"Category": ["report_rules.description"], "Y": ["Rows that broke the rule"]}, "Rows that broke a rule", {
             **AXES, "labels": {"show": literal(True)}, "categoryAxis": {"showAxisTitle": literal(False), "maxMarginFactor": literal(50)}}, sort=("Rows that broke the rule", "Descending")),
         visual("waiting", "clusteredColumnChart", (20, 442, 740, 262), {"Category": ["report_days.day"], "Y": ["Waiting rows without the history"]},
