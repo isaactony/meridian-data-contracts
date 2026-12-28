@@ -11,8 +11,9 @@ take_in(r)
 # %%
 # What is waiting, and why
 waiting = spark.read.format("delta").load(f"{r['root']}/Tables/report_waiting_rows").filter("status = 'Open'")
-display(waiting.groupBy("source", "rule_key").count().orderBy("source", "rule_key"))
-display(waiting.select("source", "row_key", "reason", "row_data").orderBy("rule_key", "row_key"))
+waiting.groupBy("rule_key").count().orderBy("rule_key").show(truncate=False)
+for rule in ("orders/customer_id.reference", "order_lines/quantity.range"):
+    waiting.filter(f"rule_key = '{rule}'").select("row_key", "reason", "row_data").orderBy("row_key").show(3, truncate=False)
 # %%
 # The first two weeks of January
 arrive(r, "2026-01-01", "2026-01-13")
@@ -28,4 +29,4 @@ take_in(r)
 # %%
 # Which rows are still waiting at the end of the month
 waiting = spark.read.format("delta").load(f"{r['root']}/Tables/report_waiting_rows").filter("status = 'Open'")
-display(waiting.groupBy("source", "rule_key").count().orderBy("source", "rule_key"))
+waiting.filter("arrived_on >= '2026-01-01'").groupBy("rule_key").count().orderBy("rule_key").show(truncate=False)
