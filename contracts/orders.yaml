@@ -2,7 +2,7 @@ apiVersion: v3.2.0
 kind: DataContract
 id: meridian-orders
 name: Orders
-version: 1.0.0
+version: 1.1.0
 status: active
 domain: retail
 description:
@@ -52,6 +52,8 @@ schema:
           - value: Digital Wallet
           - value: Bank Transfer
           - value: Buy Now Pay Later
+          - value: Gift Card
+            description: Sold in the stores and online since 8 January 2026.
       - name: order_status
         logicalType: string
         required: true
