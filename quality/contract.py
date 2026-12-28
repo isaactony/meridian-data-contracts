@@ -59,7 +59,7 @@ def column_rules(p):
         values = [str(e["value"]) for e in p["enum"]]
         yield rule("allowed", f"{name} is one of {', '.join(values)}", f"{col} IS NULL OR {col} IN ({', '.join(map(quote, values))})")
     if options.get("pattern"):
-        yield rule("pattern", f"{name} looks like {options['pattern']}", f"{col} IS NULL OR {col} RLIKE {quote(options['pattern'])}")
+        yield rule("pattern", f"{name} has the agreed form", f"{col} IS NULL OR {col} RLIKE {quote(options['pattern'])}")
     signs, words = limits(options)
     if signs:
         yield rule("range", f"{name} is {words}", f"{col} IS NULL OR ({' AND '.join(f'{col} {s}' for s in signs)})")
