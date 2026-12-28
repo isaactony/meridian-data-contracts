@@ -1,0 +1,6 @@
+customer_id,first_name,last_name,email,phone,city,region,segment,signup_date,marketing_opt_in,loyalty_tier
+C06103,Wanjiru,Otieno,c06103@example.com,07650 181369,Manchester,North,Consumer,2026-01-27,Y,Silver
+C06104,Samuel,King,c06104@example.com,07580 485447,Leeds,North,Business,2026-01-27,,Silver
+C06105,Tom,Mensah,c06105 at example.com,07951 544179,Brighton,South,Small Business,2026-01-27,Y,Bronze
+C06106,Brian,Mensah,c06106@example.com,07427 922884,Norwich,East,Small Business,2026-01-27,,Gold
+C06107,Samuel,King,c06107@example.com,07710 290308,Norwich,East,Consumer,2026-01-27,N,Silver

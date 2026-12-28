@@ -1,0 +1,5 @@
+order_id,order_date,customer_id,store_id,channel,payment_method,order_status,shipping_fee
+SO154304,2026-01-20,C03214,ST016,Online,Digital Wallet,Completed,4.99
+SO154305,2026-01-20,C00496,ST015,Store,Digital Wallet,Completed,0.00
+SO154306,2026-01-20,C02140,ST001,Store,Card,Completed,0.00
+SO154307,2026-01-20,C02863,ST015,Store,Cash,Completed,0.00

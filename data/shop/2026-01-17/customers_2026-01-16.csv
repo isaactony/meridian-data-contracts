@@ -1,0 +1,5 @@
+customer_id,first_name,last_name,email,phone,city,region,segment,signup_date,marketing_opt_in,loyalty_tier
+C06056,Nia,Walker,c06056@example.com,07918 966589,Brighton,South,Small Business,2026-01-16,N,Silver
+C06057,Wanjiru,Hughes,c06057@example.com,07454 691844,Exeter,West,Consumer,2026-01-16,N,Gold
+C06058,Samuel,Lopez,c06058@example.com,07605 766769,Norwich,East,Consumer,2026-01-16,N,Bronze
+C06059,Amani,Mensah,c06059@example.com,07493 770996,Coventry,Central,Consumer,2026-01-16,Y,Silver

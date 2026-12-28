@@ -1,0 +1,99 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: meridian-customers
+name: Customers
+version: 1.0.0
+status: active
+domain: retail
+description:
+  purpose: One row per registered customer. A later delivery replaces the row of an earlier one.
+team:
+  name: Customer Service
+schema:
+  - name: customers
+    logicalType: object
+    physicalType: table
+    properties:
+      - name: customer_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        logicalTypeOptions: {pattern: '^C\d{5}$'}
+      - name: first_name
+        logicalType: string
+        required: true
+      - name: last_name
+        logicalType: string
+        required: true
+      - name: email
+        logicalType: string
+        classification: personal
+        logicalTypeOptions: {pattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'}
+        customProperties:
+          - property: letterCase
+            value: lower
+            description: An address means the same in capitals, so it is stored in small letters.
+        quality:
+          - id: email_mostly_filled
+            description: At most 10 percent of the customers in a delivery may lack an email address.
+            metric: missingValues
+            mustBeLessOrEqualTo: 10
+            unit: percent
+            severity: warning
+      - name: phone
+        logicalType: string
+        classification: personal
+        logicalTypeOptions: {pattern: '^\d{5} \d{6}$'}
+      - name: city
+        logicalType: string
+        required: true
+      - name: region
+        logicalType: string
+        required: true
+        customProperties: [{property: letterCase, value: ignore}]
+        enum:
+          - value: North
+            customProperties: [{property: acceptedSpellings, value: ['N.']}]
+          - value: South
+            customProperties: [{property: acceptedSpellings, value: [Sth]}]
+          - value: East
+            customProperties: [{property: acceptedSpellings, value: ['E.']}]
+          - value: West
+          - value: Central
+            customProperties: [{property: acceptedSpellings, value: [Centre, Midlands]}]
+      - name: segment
+        logicalType: string
+        required: true
+        enum:
+          - value: Consumer
+          - value: Small Business
+          - value: Corporate
+      - name: signup_date
+        logicalType: date
+        required: true
+        logicalTypeOptions: {format: yyyy-MM-dd}
+        customProperties:
+          - property: acceptedFormats
+            value: [dd/MM/yyyy, dd-MMM-yyyy, yyyy/MM/dd]
+      - name: marketing_opt_in
+        logicalType: string
+        description: Empty means the customer was never asked, so no marketing may be sent.
+        enum:
+          - value: Y
+            customProperties: [{property: acceptedSpellings, value: ['yes']}]
+          - value: N
+            customProperties: [{property: acceptedSpellings, value: ['no']}]
+    quality:
+      - id: signup_not_in_future
+        description: The signup date is not later than the delivery.
+        type: custom
+        engine: spark
+        severity: error
+        implementation: {condition: signup_date <= _delivery_date}
+    customProperties:
+      - property: holdAbovePercent
+        value: 10
+        description: The whole delivery is held when more than this share of its rows breaks the contract.
+      - property: holdFromRows
+        value: 10
+        description: A small delivery is not held for a handful of rows.

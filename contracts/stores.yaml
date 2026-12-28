@@ -1,0 +1,51 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: meridian-stores
+name: Stores
+version: 1.0.0
+status: active
+domain: retail
+description:
+  purpose: One row per store, with the online shop as store ST016.
+team:
+  name: Retail Operations
+schema:
+  - name: stores
+    logicalType: object
+    physicalType: table
+    properties:
+      - name: store_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        logicalTypeOptions: {pattern: '^ST\d{3}$'}
+      - name: store_name
+        logicalType: string
+        required: true
+      - name: channel
+        logicalType: string
+        required: true
+        enum:
+          - value: Store
+          - value: Online
+      - name: city
+        logicalType: string
+        required: true
+      - name: region
+        logicalType: string
+        required: true
+        enum:
+          - value: North
+          - value: South
+          - value: East
+          - value: West
+          - value: Central
+          - value: National
+            description: Only for the online shop.
+      - name: open_date
+        logicalType: date
+        required: true
+        logicalTypeOptions: {format: yyyy-MM-dd}
+      - name: floor_area_sqm
+        logicalType: integer
+        logicalTypeOptions: {minimum: 1}
