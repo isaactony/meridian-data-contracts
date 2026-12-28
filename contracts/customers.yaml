@@ -2,7 +2,7 @@ apiVersion: v3.2.0
 kind: DataContract
 id: meridian-customers
 name: Customers
-version: 1.0.0
+version: 1.1.0
 status: active
 domain: retail
 description:
@@ -83,6 +83,13 @@ schema:
             customProperties: [{property: acceptedSpellings, value: ['yes']}]
           - value: N
             customProperties: [{property: acceptedSpellings, value: ['no']}]
+      - name: loyalty_tier
+        logicalType: string
+        description: Delivered since 6 January 2026.
+        enum:
+          - value: Bronze
+          - value: Silver
+          - value: Gold
     quality:
       - id: signup_not_in_future
         description: The signup date is not later than the delivery.
