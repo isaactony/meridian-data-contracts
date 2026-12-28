@@ -2,7 +2,7 @@ apiVersion: v3.2.0
 kind: DataContract
 id: meridian-orders
 name: Orders
-version: 1.0.0
+version: 1.1.0
 status: active
 domain: retail
 description:
@@ -50,7 +50,6 @@ schema:
           - value: Card
           - value: Cash
           - value: Digital Wallet
-          - value: Bank Transfer
           - value: Buy Now Pay Later
       - name: order_status
         logicalType: string
