@@ -55,7 +55,7 @@ class Store:
     def __init__(self, spark, root, contracts):
         self.spark, self.root, self.contracts = spark, root, contracts
         for name, columns in TABLES.items():
-            spark.sql(f"CREATE TABLE IF NOT EXISTS delta.`{root}/{name}` ({columns}) USING delta")
+            self.create_table(name, columns)
         for c in contracts.values():
             self.prepare_table(c)
 
@@ -65,14 +65,20 @@ class Store:
     def table(self, name):
         return self.spark.read.format("delta").load(self.path(name))
 
+    def create_table(self, name, columns):
+        """By writing no rows to the path, because the catalog of a Fabric lakehouse refuses CREATE TABLE on a path."""
+        if not DeltaTable.isDeltaTable(self.spark, self.path(name)):
+            self.spark.createDataFrame([], columns).write.format("delta").save(self.path(name))
+
     def prepare_table(self, c):
         """The table has the columns of the contract. A column that a newer version adds is added here too."""
         wanted = {p["name"]: c.spark_type(p) for p in c.columns}
         meta = "_delivery_date date, _arrived_on date, _unit string, _contract_version string"
-        self.spark.sql(f"CREATE TABLE IF NOT EXISTS delta.`{self.path(c.source)}` ({', '.join(f'`{n}` {t}' for n, t in wanted.items())}, {meta}) USING delta")
+        self.create_table(c.source, ", ".join(f"`{n}` {t}" for n, t in wanted.items()) + ", " + meta)
         new = [n for n in wanted if n not in self.table(c.source).columns]
         if new:
-            self.spark.sql(f"ALTER TABLE delta.`{self.path(c.source)}` ADD COLUMNS ({', '.join(f'`{n}` {wanted[n]}' for n in new)})")
+            empty = self.spark.createDataFrame([], ", ".join(f"`{n}` {wanted[n]}" for n in new))
+            empty.write.format("delta").mode("append").option("mergeSchema", True).save(self.path(c.source))
 
     # ------------------------------------------------------------ reading and writing rows
 
@@ -144,7 +150,7 @@ class Store:
             self.accept(rows, c)
         if rows is not None:
             rows.unpersist()
-        self.spark.sql(f"DELETE FROM delta.`{self.path('quality_results')}` WHERE unit = '{unit.name}' AND attempt = {attempt}")
+        DeltaTable.forPath(self.spark, self.path("quality_results")).delete((F.col("unit") == unit.name) & (F.col("attempt") == attempt))
         if results:
             self.write_log("quality_results", [(unit.name, unit.source, *day, attempt, c.version, *x) for x in results])
         line = {"unit": unit.name, "status": "Held" if hold else "Loaded", "contract_version": c.version, **totals, "reason": hold or None, "notes": "; ".join(notes) or None}

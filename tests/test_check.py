@@ -30,7 +30,7 @@ def run(spark, contract, rows):
     ("customers", CUSTOMER, {"signup_date": "04.03.2025"}, "signup_date.type", "signup_date can't be read as agreed: 04.03.2025"),
     ("customers", CUSTOMER, {"signup_date": "2025-02-30"}, "signup_date.type", "signup_date can't be read as agreed: 2025-02-30"),
     ("customers", CUSTOMER, {"signup_date": "2026-01-06"}, "signup_not_in_future", "not true: the signup date is not later than the delivery"),
-    ("orders", ORDER, {"payment_method": "Gift Card"}, "payment_method.allowed", "payment_method is not an agreed value: Gift Card"),
+    ("orders", ORDER, {"payment_method": "Cheque"}, "payment_method.allowed", "payment_method is not an agreed value: Cheque"),
     ("orders", ORDER, {"customer_id": "C99999"}, "customer_id.reference", "customer_id is not in customers: C99999"),
     ("orders", ORDER, {"store_id": "ST016"}, "online_orders_belong_to_st016", "not true: an online order has store ST016, and no other order has it"),
     ("order_lines", LINE, {"quantity": "0"}, "quantity.range", "quantity must be at least 1 and at most 500: 0"),

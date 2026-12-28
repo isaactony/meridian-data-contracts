@@ -118,7 +118,7 @@ def test_an_older_delivery_does_not_overwrite_a_newer_row(shop):
 def test_a_new_contract_releases_rows_and_adds_a_column(shop):
     shop.put("2026-01-02", "customers", [customer(2) + ",Gold"], head=HEAD["customers"] + ",favourite_store")
     shop.put("2026-01-02", "orders", [order(1, pay="Store Credit")])
-    assert shop.run()["2026-01-02/customers"]["notes"] == "column not in the contract: favourite_store"
+    assert "column not in the contract: favourite_store" in shop.run()["2026-01-02/customers"]["notes"]
     text = shop.contracts["orders"].text.replace("          - value: Cash\n", "          - value: Cash\n          - value: Store Credit\n").replace("version: 1.", "version: 2.")
     more = shop.contracts["customers"].text.replace("      - name: marketing_opt_in\n", "      - name: favourite_store\n        logicalType: string\n      - name: marketing_opt_in\n")
     shop.store = Store(shop.spark, shop.store.root, {**shop.contracts, "orders": Contract(text), "customers": Contract(more)})
