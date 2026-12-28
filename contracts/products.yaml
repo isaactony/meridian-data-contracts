@@ -1,0 +1,70 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: meridian-products
+name: Products
+version: 1.0.0
+status: active
+domain: retail
+description:
+  purpose: The product catalogue with cost and list price in pounds.
+team:
+  name: Merchandising
+schema:
+  - name: products
+    logicalType: object
+    physicalType: table
+    properties:
+      - name: product_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        logicalTypeOptions: {pattern: '^P\d{4}$'}
+      - name: product_name
+        logicalType: string
+        required: true
+      - name: category
+        logicalType: string
+        enum:
+          - value: Electronics
+          - value: Home & Kitchen
+          - value: Office Supplies
+          - value: Health & Beauty
+          - value: Sports & Outdoors
+        quality:
+          - id: category_mostly_filled
+            description: At most 5 percent of the products may lack a category.
+            metric: missingValues
+            mustBeLessOrEqualTo: 5
+            unit: percent
+            severity: warning
+      - name: subcategory
+        logicalType: string
+        required: true
+      - name: brand
+        logicalType: string
+        required: true
+      - name: unit_cost
+        logicalType: number
+        physicalType: decimal(10,2)
+        required: true
+        logicalTypeOptions: {exclusiveMinimum: 0}
+      - name: list_price
+        logicalType: number
+        physicalType: decimal(10,2)
+        required: true
+        logicalTypeOptions: {exclusiveMinimum: 0}
+        customProperties:
+          - property: ignoredCharacters
+            value: '£,'
+            description: The price arrives as text, sometimes with a pound sign and a thousands separator.
+      - name: launch_date
+        logicalType: date
+        required: true
+        logicalTypeOptions: {format: yyyy-MM-dd}
+    quality:
+      - id: price_above_cost
+        description: The list price is higher than the unit cost.
+        type: custom
+        engine: spark
+        severity: warning
+        implementation: {condition: list_price > unit_cost}

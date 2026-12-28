@@ -1,0 +1,91 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: meridian-orders
+name: Orders
+version: 1.0.0
+status: active
+domain: retail
+description:
+  purpose: One row per order from the stores and the online shop.
+team:
+  name: Web Shop
+schema:
+  - name: orders
+    logicalType: object
+    physicalType: table
+    properties:
+      - name: order_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        logicalTypeOptions: {pattern: '^SO\d{6}$'}
+      - name: order_date
+        logicalType: date
+        required: true
+        logicalTypeOptions: {format: yyyy-MM-dd}
+        customProperties:
+          - property: acceptedFormats
+            value: [dd/MM/yyyy, dd-MMM-yyyy, yyyy/MM/dd]
+      - name: customer_id
+        logicalType: string
+        required: true
+        relationships:
+          - to: customers.customer_id
+      - name: store_id
+        logicalType: string
+        required: true
+        relationships:
+          - to: stores.store_id
+      - name: channel
+        logicalType: string
+        required: true
+        customProperties: [{property: letterCase, value: ignore}]
+        enum:
+          - value: Store
+          - value: Online
+      - name: payment_method
+        logicalType: string
+        required: true
+        enum:
+          - value: Card
+          - value: Cash
+          - value: Digital Wallet
+          - value: Bank Transfer
+          - value: Buy Now Pay Later
+      - name: order_status
+        logicalType: string
+        required: true
+        enum:
+          - value: Completed
+          - value: Returned
+          - value: Cancelled
+      - name: shipping_fee
+        logicalType: number
+        physicalType: decimal(10,2)
+        required: true
+        logicalTypeOptions: {minimum: 0, maximum: 50}
+    quality:
+      - id: online_orders_belong_to_st016
+        description: An online order has store ST016, and no other order has it.
+        type: custom
+        engine: spark
+        severity: error
+        implementation: {condition: (channel = 'Online') = (store_id = 'ST016')}
+      - id: order_not_in_future
+        description: The order date is not later than the delivery.
+        type: custom
+        engine: spark
+        severity: error
+        implementation: {condition: order_date <= _delivery_date}
+      - id: daily_order_count
+        description: A delivery has at least 20 orders.
+        metric: rowCount
+        mustBeGreaterOrEqualTo: 20
+        severity: warning
+    customProperties:
+      - property: holdAbovePercent
+        value: 10
+        description: The whole delivery is held when more than this share of its rows breaks the contract.
+      - property: holdFromRows
+        value: 10
+        description: A small delivery is not held for a handful of rows.
