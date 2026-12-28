@@ -127,7 +127,7 @@ def arrive(r, first, last=None):
 
 def open_store(root):
     contracts = [Contract("\n".join(x.value for x in spark.read.text(p).collect())) for p in files_in(f"{root}/Files/contracts")]  # noqa: F821
-    return Store(spark, root, {c.source: c for c in contracts})  # noqa: F821
+    return Store(spark, f"{root}/Tables", {c.source: c for c in contracts})  # noqa: F821
 
 
 # ---------------------------------------------------------------- the project
