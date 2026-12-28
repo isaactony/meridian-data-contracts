@@ -66,9 +66,9 @@ class Store:
         return self.spark.read.format("delta").load(self.path(name))
 
     def create_table(self, name, columns):
-        """Through the Delta API, because the catalog of a Fabric lakehouse refuses CREATE TABLE on a path."""
-        empty = self.spark.createDataFrame([], columns)
-        DeltaTable.createIfNotExists(self.spark).location(self.path(name)).addColumns(empty.schema).execute()
+        """By writing no rows to the path, because the catalog of a Fabric lakehouse refuses CREATE TABLE on a path."""
+        if not DeltaTable.isDeltaTable(self.spark, self.path(name)):
+            self.spark.createDataFrame([], columns).write.format("delta").save(self.path(name))
 
     def prepare_table(self, c):
         """The table has the columns of the contract. A column that a newer version adds is added here too."""
